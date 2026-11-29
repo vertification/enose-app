@@ -213,7 +213,7 @@ nav.tabs .dot{position:absolute;margin-left:18px;margin-top:-2px;width:8px;heigh
   <button type="button" id="demoPlay" style="background:#ffffff22;color:#fff;border:0;border-radius:7px;padding:6px 10px;font:inherit;cursor:pointer">일시정지</button>
   <button type="button" id="demoFast" style="background:#ffffff22;color:#fff;border:0;border-radius:7px;padding:6px 10px;font:inherit;cursor:pointer">빠르게</button>
   <button type="button" id="demoReset" style="background:#ffffff22;color:#fff;border:0;border-radius:7px;padding:6px 10px;font:inherit;cursor:pointer">처음부터</button>
-  <button type="button" id="demoShow" title="시연 영상용: 실제 기기 화면처럼 바꾸고 16초 뒤 주의, 20초 뒤 부패" style="background:transparent;color:#ffffff99;border:1px solid #ffffff44;border-radius:6px;padding:2px 7px;font:600 11px var(--font);cursor:pointer">시연</button>
+  <button type="button" id="demoShow" title="시연 영상용: 실제 기기 화면처럼 바꾸고 18초 뒤 주의, 25초 뒤 부패" style="background:transparent;color:#ffffff99;border:1px solid #ffffff44;border-radius:6px;padding:2px 7px;font:600 11px var(--font);cursor:pointer">시연</button>
   <a id="demoReal" href="http://192.168.4.1/" style="flex:1 1 100%;text-align:center;background:#2a78d6;color:#fff;text-decoration:none;border-radius:8px;padding:9px 10px;font:700 13.5px var(--font)">실제 기기 연결 · ENose-Sensor Wi-Fi에서 192.168.4.1 열기</a>
 </div>
 <div id="alert" role="alert"><div id="alertBox"><span id="alertMsg"></span><button id="alertClose" type="button">확인</button></div></div>
@@ -414,19 +414,19 @@ function tick(){
 }
 var timer=setInterval(tick,20*1000/speed);
 function setSpeed(v){speed=v;clearInterval(timer);timer=setInterval(tick,20*1000/speed);document.getElementById("demoSpeed").textContent=v}
-// ===== 시연 (영상 촬영용): 실제 기기 화면처럼 보이게 하고, 누른 뒤 16초에 주의, 20초에 부패 =====
+// ===== 시연 (영상 촬영용): 실제 기기 화면처럼 보이게 하고, 누른 뒤 18초에 주의, 25초에 부패 =====
 var SHOW=null;
 function startShow(){
   reset();playing=true;HELD=[-1,-1,-1];
   while(S.i<DATA.length-2){tick();if(S.ins>=0&&!waiting()&&rate(1)>=30)break}   // 실측을 투입 후 응답률 30%(정상)까지 빨리 돌림
   playing=false;clearInterval(timer);
   SHOW={t0:Date.now(),i:S.i,lv:0};RUN="004_chicken_test";
-  [16050,20050].forEach(function(ms){setTimeout(function(){if(window.poll)poll()},ms)});   // 2초 주기를 기다리지 않고 16초·20초에 바로 바뀌게
+  [18050,25050].forEach(function(ms){setTimeout(function(){if(window.poll)poll()},ms)});   // 2초 주기를 기다리지 않고 18초·25초에 바로 바뀌게
 }
 function showEl(){return (Date.now()-SHOW.t0)/1000}
-function showRR(){var e=showEl(),w=Math.sin(e*1.7)*1.5;return e<16?31+e*0.6+w:e<20?66+(e-16)*1.5+w:132+Math.min(10,(e-20)*0.4)+w}   // 주의 50%, 부패 120% 기준
+function showRR(){var e=showEl(),w=Math.sin(e*1.7)*1.5;return e<18?31+e*0.6+w:e<25?66+(e-18)*1.5+w:132+Math.min(10,(e-25)*0.4)+w}   // 주의 50%, 부패 120% 기준
 function showData(){
-  var e=showEl(),p=DATA[SHOW.i],rr=showRR(),lv=e<16?0:e<20?1:2,t=Math.round(p[0]+e);
+  var e=showEl(),p=DATA[SHOW.i],rr=showRR(),lv=e<18?0:e<25?1:2,t=Math.round(p[0]+e);
   if(lv!==SHOW.lv){S.log.push("L,"+t+","+TXT[lv+1]+","+rr.toFixed(1)+",0,"+ix(rr).toFixed(1));SHOW.lv=lv}   // 상태 변화 띠에도 남김
   var r=[rate(0),rr,rate(2)],q0=1+rr/100;
   return {run:RUN,t:t,a:p[1],b:Math.round(S.base[1]*q0),c:p[3],tp:p[4],hm:p[5],base:S.base[1],ins:S.ins,rr:rr,ix:ix(rr),vd:TXT[lv+1],qu:QU,bok:true,wait:false,
@@ -437,8 +437,8 @@ function showData(){
 function showEta(){
   var c=document.getElementById("etaCard"),big=document.getElementById("etaBig"),sub=document.getElementById("etaSub");if(!c)return;
   c.hidden=false;var e=showEl(),rr=showRR(),bad=S.th[0][1];
-  if(e>=20){big.innerHTML="이미 부패 기준을 넘었어요";sub.textContent="육류 · MQ136 응답률 +"+Math.round(rr)+"% (부패 기준 "+bad+"%)";return}
-  var rem=e<16?(2*86400+19*3600+20*60)-e*45:(4*3600+35*60)-(e-16)*90,d=Math.floor(rem/86400),h=Math.floor(rem%86400/3600),m=Math.floor(rem%3600/60);
+  if(e>=25){big.innerHTML="이미 부패 기준을 넘었어요";sub.textContent="육류 · MQ136 응답률 +"+Math.round(rr)+"% (부패 기준 "+bad+"%)";return}
+  var rem=e<18?(2*86400+19*3600+20*60)-e*45:(4*3600+35*60)-(e-18)*90,d=Math.floor(rem/86400),h=Math.floor(rem%86400/3600),m=Math.floor(rem%3600/60);
   big.innerHTML="약 "+(d?d+"일 "+h+"시간":h+"시간 "+m+"분")+" 뒤<small>부패 기준 도달</small>";
   sub.textContent="최근 30분의 상승 속도(+"+((bad-rr)/(rem/3600)).toFixed(1)+"%/시간)가 그대로 이어진다고 가정한 추정이에요. 육류 부패 기준은 MQ136 응답률 "+bad+"%예요."}
 function mlNow(){var m=S.ins>=3600&&S.ins<=3720&&ML[Math.floor(DATA[S.i][0]/60)];return m?{q:m.slice(0,5),out:!!m[5]}:null}   // 미리 계산한 투입 시각과 같을 때만
