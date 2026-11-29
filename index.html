@@ -421,7 +421,7 @@ function startShow(){
   while(S.i<DATA.length-2){tick();if(S.ins>=0&&!waiting()&&rate(1)>=30)break}   // 실측을 투입 후 응답률 30%(정상)까지 빨리 돌림
   playing=false;clearInterval(timer);
   SHOW={t0:Date.now(),i:S.i,lv:0};RUN="004_chicken_test";
-  [18050,25050].forEach(function(ms){setTimeout(function(){if(window.poll)poll()},ms)});   // 2초 주기를 기다리지 않고 18초·25초에 바로 바뀌게
+  [18050,20050,22050,24050,25050].forEach(function(ms){setTimeout(function(){if(window.poll)poll()},ms)});   // 2초 주기를 기다리지 않고 18초(주의)·20·22·24초(남은 시간 반으로)·25초(부패)에 바로 바뀌게
 }
 function showEl(){return (Date.now()-SHOW.t0)/1000}
 function showRR(){var e=showEl(),w=Math.sin(e*1.7)*1.5;return e<18?31+e*0.6+w:e<25?66+(e-18)*1.5+w:132+Math.min(10,(e-25)*0.4)+w}   // 주의 50%, 부패 120% 기준
@@ -438,8 +438,8 @@ function showEta(){
   var c=document.getElementById("etaCard"),big=document.getElementById("etaBig"),sub=document.getElementById("etaSub");if(!c)return;
   c.hidden=false;var e=showEl(),rr=showRR(),bad=S.th[0][1];
   if(e>=25){big.innerHTML="이미 부패 기준을 넘었어요";sub.textContent="육류 · MQ136 응답률 +"+Math.round(rr)+"% (부패 기준 "+bad+"%)";return}
-  var rem=e<18?(2*86400+19*3600+20*60)-e*45:(4*3600+35*60)-(e-18)*90,d=Math.floor(rem/86400),h=Math.floor(rem%86400/3600),m=Math.floor(rem%3600/60);
-  big.innerHTML="약 "+(d?d+"일 "+h+"시간":h+"시간 "+m+"분")+" 뒤<small>부패 기준 도달</small>";
+  var rem=e<18?(2*86400+19*3600+20*60)-e*45:4*3600/Math.pow(2,Math.floor((e-18)/2)),d=Math.floor(rem/86400),h=Math.floor(rem%86400/3600),m=Math.floor(rem%3600/60);   // 주의: 2초마다 4시간 → 2시간 → 1시간 → 30분
+  big.innerHTML="약 "+(d?d+"일 "+h+"시간":h?h+"시간"+(m?" "+m+"분":""):m+"분")+" 뒤<small>부패 기준 도달</small>";
   sub.textContent="최근 30분의 상승 속도(+"+((bad-rr)/(rem/3600)).toFixed(1)+"%/시간)가 그대로 이어진다고 가정한 추정이에요. 육류 부패 기준은 MQ136 응답률 "+bad+"%예요."}
 function mlNow(){var m=S.ins>=3600&&S.ins<=3720&&ML[Math.floor(DATA[S.i][0]/60)];return m?{q:m.slice(0,5),out:!!m[5]}:null}   // 미리 계산한 투입 시각과 같을 때만
 function res(body,type){return Promise.resolve(new Response(typeof body=="string"?body:JSON.stringify(body),{status:200,headers:{"Content-Type":type||"application/json"}}))}
