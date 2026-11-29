@@ -433,6 +433,14 @@ function showData(){
     ixs:r.map(ix),warn:S.th[0][0],bad:S.th[0][1],food:0,foods:1,sensor:"MQ136",per:[lv,-1,-1],r:r,th:S.th,ssid:"ENose-Sensor",free:812,full:false,ended:false,
     ml:{q:[q0,q0+.04,q0+.1,q0+.18,q0+.32],out:false}};
 }
+// 시연용 예상 남은 시간: 정상일 땐 며칠, 주의가 되면 몇 시간으로 확 줄고, 부패면 이미 넘었다고 (2초마다 조금씩 줄어듦)
+function showEta(){
+  var c=document.getElementById("etaCard"),big=document.getElementById("etaBig"),sub=document.getElementById("etaSub");if(!c)return;
+  c.hidden=false;var e=showEl(),rr=showRR(),bad=S.th[0][1];
+  if(e>=12){big.innerHTML="이미 부패 기준을 넘었어요";sub.textContent="육류 · MQ136 응답률 +"+Math.round(rr)+"% (부패 기준 "+bad+"%)";return}
+  var rem=e<8?(2*86400+19*3600+20*60)-e*45:(4*3600+35*60)-(e-8)*90,d=Math.floor(rem/86400),h=Math.floor(rem%86400/3600),m=Math.floor(rem%3600/60);
+  big.innerHTML="약 "+(d?d+"일 "+h+"시간":h+"시간 "+m+"분")+" 뒤<small>부패 기준 도달</small>";
+  sub.textContent="최근 30분의 상승 속도(+"+((bad-rr)/(rem/3600)).toFixed(1)+"%/시간)가 그대로 이어진다고 가정한 추정이에요. 육류 부패 기준은 MQ136 응답률 "+bad+"%예요."}
 function mlNow(){var m=S.ins>=3600&&S.ins<=3720&&ML[Math.floor(DATA[S.i][0]/60)];return m?{q:m.slice(0,5),out:!!m[5]}:null}   // 미리 계산한 투입 시각과 같을 때만
 function res(body,type){return Promise.resolve(new Response(typeof body=="string"?body:JSON.stringify(body),{status:200,headers:{"Content-Type":type||"application/json"}}))}
 function bad(){return Promise.resolve(new Response("invalid",{status:400}))}
@@ -459,7 +467,7 @@ document.addEventListener("DOMContentLoaded",function(){
   pb.onclick=function(){playing=!playing;pb.textContent=playing?"일시정지":"재생"};
   document.getElementById("demoFast").onclick=function(){setSpeed(speed>=640?80:speed*2)};
   document.getElementById("demoShow").onclick=function(){
-    startShow();document.getElementById("demoBar").style.display="none";   // 미리보기 표시를 없애서 실제 기기 화면과 똑같이
+    startShow();window.eta=showEta;document.getElementById("demoBar").style.display="none";   // 미리보기 표시를 없애서 실제 기기 화면과 똑같이
     location.hash="#home";window.scrollTo(0,0);if(window.poll)poll()};
   document.getElementById("demoReset").onclick=function(){reset();playing=true;pb.textContent="일시정지";if(window.loadRun)loadRun()};
   // 실제 기기 화면으로 이동 (https 앱은 기기 데이터를 직접 못 받아서, 기기가 띄우는 화면으로 넘어감)
